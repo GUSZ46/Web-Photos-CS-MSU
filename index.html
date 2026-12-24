@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>คลังรูปงาน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>คลังรูปงาน</h1>
+    </header>
+    <main>
+        <input id="search" class="search" type="search" placeholder="พิมพ์ชื่องานที่ต้องการค้นหา..."
+            aria-label="ค้นหารูปงาน">
+        <div class="toolbar">
+            <span id="count"></span>
+        </div>
+        <section class="grid" id="grid" aria-live="polite"></section>
+        <div class="empty" id="empty" hidden>ไม่พบงานที่ตรงกับคำค้นหา</div>
+    </main>
+    <script>
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS-EKdWuG74N4WTBwhyEcLVe4_UN8rfgDfhuY7daoeT0_OZ1x6YB03FMlP4rNxP9b5wNVkEhicMlaVr/pub?gid=601590116&single=true&output=csv";
+
+        // รายการสำรอง (ใช้เมื่อไม่ได้ตั้งค่า SHEET_CSV_URL)
+        // รูปแบบ: { title: "ชื่องาน", url: "ลิงก์ไฟล์ Drive" }
+        const ITEMS = [];
+
+        // ลิงก์โฟลเดอร์ Drive ที่จะเปิดเมื่อกดรูปหรือปุ่ม "เปิดใน Drive"
+        const FOLDER_URL = "https://drive.google.com/drive/folders/1MVRRLYZYx7AWYRvEpxrs9F4JQhAJWtrc";
+
+        function toImageSrc(url) {
+            const m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([\w-]+)/);
+            return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : url;
+        }
+        function parseCSV(text) {
+            const rows = []; let row = [], cell = "", q = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (q) {
+                    if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+                    else if (c === '"') q = false;
+                    else cell += c;
+                } else if (c === '"') q = true;
+                else if (c === ",") { row.push(cell); cell = ""; }
+                else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+                else if (c !== "\r") cell += c;
+            }
+            if (cell || row.length) { row.push(cell); rows.push(row); }
+            return rows;
+        }
+        function groupRows(rows) {
+            const map = new Map();
+            rows.forEach(r => {
+                const title = (r[1] || "").trim();
+                const url = (r[2] || "").trim();
+                const isCover = (r[3] || "").trim() === "ใช่";
+                if (!title || !url) return;
+                if (!map.has(title)) map.set(title, []);
+                map.get(title).push({ url, isCover });
+            });
+            return [...map].map(([title, photos]) => {
+                const cover = photos.find(p => p.isCover) || photos[0];
+                return { title, cover: cover.url, photos: photos.map(p => p.url) };
+            }).reverse();
+        }
+        async function loadWorks() {
+            if (!SHEET_CSV_URL) {
+                return ITEMS.map(i => ({ title: i.title, cover: i.url, photos: [i.url] }));
+            }
+            const res = await fetch(SHEET_CSV_URL);
+            const rows = parseCSV(await res.text()).slice(1);
+            return groupRows(rows);
+        }
+        const searchInput = document.getElementById("search");
+        const grid = document.getElementById("grid");
+        const empty = document.getElementById("empty");
+        const count = document.getElementById("count");
+        let works = [];
+        function makeCopyButton(url) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ghost";
+            btn.textContent = "คัดลอกลิงก์";
+            btn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    btn.textContent = "คัดลอกแล้ว";
+                    setTimeout(() => (btn.textContent = "คัดลอกลิงก์"), 1500);
+                } catch (e) {
+                    btn.textContent = "คัดลอกไม่สำเร็จ";
+                }
+            });
+            return btn;
+        }
+        function render() {
+            const q = searchInput.value.trim().toLowerCase();
+            const list = q ? works.filter(w => w.title.toLowerCase().includes(q)) : works;
+            grid.innerHTML = "";
+            empty.hidden = list.length > 0;
+            count.textContent = `พบ ${list.length} จาก ${works.length} งาน`;
+            list.forEach(work => {
+                const fig = document.createElement("figure");
+                const thumb = document.createElement("div");
+                thumb.className = "thumb";
+                const imgLink = document.createElement("a");
+                imgLink.href = FOLDER_URL;
+                imgLink.target = "_blank";
+                imgLink.rel = "noopener noreferrer";
+                imgLink.style.display = "block";
+                imgLink.style.height = "100%";
+                const img = document.createElement("img");
+                img.alt = work.title;
+                img.loading = "lazy";
+                img.referrerPolicy = "no-referrer";
+                img.src = toImageSrc(work.cover);
+                img.onerror = () => {
+                    thumb.className = "thumb broken";
+                    thumb.textContent = "โหลดรูปไม่ได้ ตรวจสอบลิงก์";
+                    img.remove();
+                };
+                imgLink.appendChild(img);
+                thumb.appendChild(imgLink);
+                const cap = document.createElement("figcaption");
+                const title = document.createElement("p");
+                title.className = "title";
+                title.textContent = work.title;
+                const meta = document.createElement("p");
+                meta.className = "meta";
+                meta.textContent = `${work.photos.length} รูป`;
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                const open = document.createElement("a");
+                open.href = FOLDER_URL;
+                open.target = "_blank";
+                open.rel = "noopener noreferrer";
+                open.textContent = "เปิดโฟลเดอร์";
+                actions.append(open, makeCopyButton(work.cover));
+                cap.append(title, meta, actions);
+                fig.append(thumb, cap);
+                if (work.photos.length > 1) {
+                    const details = document.createElement("details");
+                    details.className = "more";
+                    const summary = document.createElement("summary");
+                    summary.textContent = `ดูรูปทั้งหมดของงานนี้ (${work.photos.length})`;
+                    details.appendChild(summary);
+                    work.photos.forEach(url => {
+                        const row = document.createElement("div");
+                        row.className = "photo-row";
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.target = "_blank";
+                        a.rel = "noopener noreferrer";
+                        a.className = "link";
+                        a.textContent = url;
+                        row.append(a, makeCopyButton(url));
+                        details.appendChild(row);
+                    });
+                    fig.appendChild(details);
+                }
+                grid.appendChild(fig);
+            });
+        }
+        searchInput.addEventListener("input", render);
+        loadWorks()
+            .then(data => { works = data; render(); })
+            .catch(() => {
+                works = [];
+                empty.textContent = "โหลดข้อมูลจากชีตไม่ได้ ตรวจสอบลิงก์ CSV";
+                render();
+            });
+    </script>
+</body>
+</html>
