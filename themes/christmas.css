@@ -1,0 +1,349 @@
+/* =========================================================
+   themes/christmas.css — ธีมคริสต์มาส + ลูกเล่น
+   ทับ style.css โดยไม่แก้ไฟล์เดิม
+   ปิดธีม: ลบบรรทัด <link> ใน index.html
+   ========================================================= */
+
+/* ---------- 1. ตัวแปร ---------- */
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --bg: #06261a;
+  --surface: #0b3324;
+  --card: #0d3a2a;
+  --field: #124533;
+  --line: #1f6248;
+  --ink: #fff8e7;
+  --muted: #a9d3bd;
+  --accent: #f5c542;
+  --accent-btn: #e0a526;
+  --glow: rgb(245 197 66 / .45);
+  --grid-line: rgb(120 220 170 / .05);
+  --haze: rgb(20 120 80 / .35);
+  --snow-a: #fff;
+  --snow-b: #e8f7ff;
+  --snow-c: #cfeaff;
+  --snow-opacity: .55;
+  --star-a: #f5c542;
+  --star-b: #ffe8a3;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #eaf5ee;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --field: #f1f8f3;
+  --line: #bcdcc8;
+  --ink: #0f3d29;
+  --muted: #3d6b55;
+  --accent: #b8860b;
+  --accent-btn: #c9251d;
+  --glow: rgb(184 134 11 / .25);
+  --grid-line: rgb(15 61 41 / .05);
+  --haze: rgb(120 200 150 / .25);
+  --snow-a: #9bb8cc;
+  --snow-b: #b8d4e6;
+  --snow-c: #b8d4e6;
+  --snow-opacity: .6;
+  --star-a: #c9a227;
+  --star-b: #d4b04a;
+  color-scheme: light;
+}
+
+/* ---------- 2. หิมะและดาวระยิบ (พื้นหลัง) ---------- */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, var(--snow-a), transparent),
+    radial-gradient(3px 3px at 90px 120px, var(--snow-b), transparent),
+    radial-gradient(2px 2px at 160px 60px, var(--snow-a), transparent),
+    radial-gradient(1.5px 1.5px at 240px 200px, var(--snow-c), transparent),
+    radial-gradient(2.5px 2.5px at 310px 90px, var(--snow-a), transparent),
+    radial-gradient(2px 2px at 60px 260px, var(--snow-a), transparent),
+    radial-gradient(3px 3px at 200px 320px, var(--snow-b), transparent),
+    radial-gradient(1.5px 1.5px at 350px 350px, var(--snow-a), transparent);
+  background-size: 400px 400px;
+  opacity: var(--snow-opacity);
+  animation: snowfall 22s linear infinite;
+}
+body::after {
+  background-image:
+    radial-gradient(2px 2px at 40px 180px, var(--star-a), transparent),
+    radial-gradient(1.5px 1.5px at 150px 40px, var(--star-a), transparent),
+    radial-gradient(2px 2px at 280px 260px, var(--star-a), transparent),
+    radial-gradient(1.5px 1.5px at 330px 140px, var(--star-b), transparent);
+  background-size: 500px 500px;
+  opacity: .5;
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+@keyframes snowfall { to { background-position: 0 400px; } }
+@keyframes twinkle  { from { opacity: .25; } to { opacity: .7; } }
+
+header, nav, main { position: relative; z-index: 1; }
+
+/* ---------- 3. Header มีต้นสนและไฟ LED ---------- */
+header {
+  background:
+    linear-gradient(180deg, rgb(8 50 35 / .96), rgb(6 38 26 / .92)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 80'%3E%3Cpath fill='%23176047' opacity='.55' d='M0 80 L20 30 L40 80 Z M30 80 L55 20 L80 80 Z M70 80 L95 35 L120 80 Z M110 80 L140 15 L170 80 Z M160 80 L185 30 L210 80 Z M200 80 L230 22 L260 80 Z M250 80 L275 38 L300 80 Z'/%3E%3C/svg%3E") right bottom / auto 100% no-repeat;
+  border-bottom: 1px solid var(--line);
+}
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--line), var(--line)) 0 6px / auto no-repeat,
+    radial-gradient(circle at 10px 7px,  #ff5a5a 3px, transparent 4.5px) 0 0 / 120px 14px repeat-x,
+    radial-gradient(circle at 40px 7px,  #ffd55a 3px, transparent 4.5px) 0 0 / 120px 14px repeat-x,
+    radial-gradient(circle at 70px 7px,  #6ee7a8 3px, transparent 4.5px) 0 0 / 120px 14px repeat-x,
+    radial-gradient(circle at 100px 7px, #7dd3fc 3px, transparent 4.5px) 0 0 / 120px 14px repeat-x;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: lightsBlink 2.4s ease-in-out infinite alternate;
+}
+@keyframes lightsBlink {
+  from { opacity: .55; }
+  to   { opacity: 1; }
+}
+
+/* ---------- 4. พวงมาลัยใต้เมนู ---------- */
+nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #34d399 2.5px, transparent 3.5px) 0 0 / 22px 10px repeat-x,
+    radial-gradient(circle, #f5c542 2px, transparent 3px) 11px 5px / 22px 10px repeat-x;
+  opacity: .8;
+  animation: garland 3s ease-in-out infinite alternate;
+}
+@keyframes garland {
+  from { opacity: .45; transform: translateY(0); }
+  to   { opacity: 1;   transform: translateY(1px); }
+}
+
+/* ---------- 5. โลโก้โยกเบา ๆ ---------- */
+.logo {
+  background: var(--field);
+  color: var(--accent);
+  box-shadow: 0 0 16px var(--glow);
+  animation: logoBob 3.5s ease-in-out infinite;
+}
+.logo path, .logo rect, .logo circle { stroke: var(--accent); }
+.logo circle[r="1.5"] { fill: var(--accent); }
+@keyframes logoBob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-3px) rotate(-4deg); }
+}
+
+/* ---------- 6. หัวข้อเรืองแสง ---------- */
+h1 {
+  color: var(--ink);
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+@keyframes titleGlow {
+  from { text-shadow: 0 0 6px var(--glow); }
+  to   { text-shadow: 0 0 18px var(--glow), 0 0 4px var(--accent); }
+}
+
+/* ---------- 7. ช่องค้นหา ---------- */
+.searchbox {
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 14px var(--glow);
+  transition: box-shadow .3s, transform .3s;
+}
+.searchbox:focus-within {
+  animation: searchPulse 1.6s ease-in-out infinite;
+  transform: scale(1.01);
+}
+/* เต้นเร็วขึ้นขณะพิมพ์ (คลาส typing มาจาก JS) */
+html.typing .searchbox:focus-within { animation-duration: .6s; }
+@keyframes searchPulse {
+  0%, 100% { box-shadow: 0 0 10px var(--glow); }
+  50%      { box-shadow: 0 0 26px var(--glow), 0 0 6px var(--accent); }
+}
+
+/* ---------- 8. การ์ด ---------- */
+figure {
+  position: relative;
+  isolation: isolate;
+  overflow: visible; /* ให้ลูกบอลห้อยเกินขอบได้ */
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 22px var(--glow);
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
+}
+figure:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 0 34px var(--glow), 0 16px 30px rgb(0 0 0 / .35);
+}
+
+/* เอียงสลับซ้ายขวาเหมือนแขวนไว้ และตั้งตรงตอนชี้ (ลำดับ 3 บรรทัดนี้สำคัญ) */
+.grid figure:nth-child(odd)  { rotate: -0.6deg; }
+.grid figure:nth-child(even) { rotate: 0.6deg; }
+.grid figure:hover           { rotate: 0deg; }
+
+/* กรอบไฟหมุนรอบการ์ด */
+figure::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 13px;
+  padding: 3px;
+  background: conic-gradient(from var(--ang), #ff5a5a, #ffd55a, #6ee7a8, #7dd3fc, #ff5a5a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  z-index: -1;
+  opacity: .8;
+  animation: ringSpin 5s linear infinite;
+  transition: opacity .35s;
+}
+figure:hover::before { opacity: 1; }
+@keyframes ringSpin { to { --ang: 360deg; } }
+
+/* ลูกบอลคริสต์มาสห้อยมุมขวาบน (--bauble-hue มาจาก JS) */
+figure::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%,
+    hsl(var(--bauble-hue, 0deg) 90% 65%) 20%,
+    hsl(var(--bauble-hue, 0deg) 80% 40%) 60%,
+    #3b0a0a 100%);
+  box-shadow: 0 0 10px rgb(255 90 90 / .6);
+  transform-origin: top center;
+  animation: bauble 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes bauble {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+
+/* ---------- 9. รูปในการ์ด ---------- */
+.thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px 9px 0 0;
+}
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s ease;
+}
+figure:hover .thumb img { transform: scale(1.08); }
+
+/* มุมมองรายการ: รูปเต็มความสูง มุมซ้ายโค้ง และการ์ดไม่เอียง */
+.grid.list .thumb {
+  aspect-ratio: auto;
+  align-self: stretch;
+  min-height: 180px;
+  border-radius: 9px 0 0 9px;
+}
+.grid.list figure { rotate: 0deg; }
+
+/* ---------- 10. ปุ่มและแท็บ ---------- */
+.btn {
+  background: transparent;
+  border-color: var(--line);
+  transition: transform .2s;
+}
+.btn:active { transform: scale(.94); }
+
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#ffd55a, var(--accent-btn));
+  border-color: #ffd55a;
+  color: #1b1404;
+  font-weight: 500;
+  box-shadow: 0 0 14px var(--glow);
+}
+/* แสงวิ่งผ่านปุ่ม */
+.btn.primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .6), transparent);
+  transform: skewX(-20deg);
+  transition: left .6s ease;
+}
+.btn.primary:hover::after { left: 125%; }
+
+.tab[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- 11. จำนวนรายการมีดาว ---------- */
+#count::before {
+  content: "✦ ";
+  color: var(--accent);
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+
+/* ---------- 12. ปรับเฉพาะโหมดสว่าง ---------- */
+:root[data-theme="light"] header {
+  background:
+    linear-gradient(180deg, #ffffff, #f4faf6),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 80'%3E%3Cpath fill='%23bcdcc8' opacity='.5' d='M0 80 L20 30 L40 80 Z M30 80 L55 20 L80 80 Z M70 80 L95 35 L120 80 Z M110 80 L140 15 L170 80 Z M160 80 L185 30 L210 80 Z M200 80 L230 22 L260 80 Z M250 80 L275 38 L300 80 Z'/%3E%3C/svg%3E") right bottom / auto 100% no-repeat;
+  box-shadow: 0 2px 12px rgb(15 61 41 / .08);
+}
+:root[data-theme="light"] header::after {
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / .15));
+}
+:root[data-theme="light"] figure {
+  box-shadow: 0 6px 18px rgb(15 61 41 / .12);
+}
+:root[data-theme="light"] figure:hover {
+  box-shadow: 0 12px 28px rgb(15 61 41 / .18), 0 0 0 1px var(--accent);
+}
+:root[data-theme="light"] figure::before { opacity: .6; }
+:root[data-theme="light"] figure::after  { box-shadow: 0 2px 6px rgb(0 0 0 / .2); }
+:root[data-theme="light"] .btn.primary {
+  color: #fff;
+  background: linear-gradient(#e0a526, #b8860b);
+  border-color: #b8860b;
+  box-shadow: 0 2px 8px rgb(184 134 11 / .3);
+}
+:root[data-theme="light"] .searchbox {
+  box-shadow: 0 2px 10px rgb(184 134 11 / .15);
+}
+
+/* ---------- 13. ลดการเคลื่อนไหวตามการตั้งค่าผู้ใช้ ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
