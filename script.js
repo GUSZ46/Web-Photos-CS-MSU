@@ -1,9 +1,11 @@
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS-EKdWuG74N4WTBwhyEcLVe4_UN8rfgDfhuY7daoeT0_OZ1x6YB03FMlP4rNxP9b5wNVkEhicMlaVr/pub?gid=601590116&single=true&output=csv";
 // รายการสำรอง (ใช้เมื่อไม่ได้ตั้งค่า SHEET_CSV_URL) รูปแบบ: { title: "ชื่องาน", url: "ลิงก์ไฟล์ Drive" }
 // วาง URL ของ Apps Script (ลงท้าย /exec) เพื่ออ่านรูปจากโฟลเดอร์จริง
-const API_URL = "https://script.google.com/macros/s/AKfycbyrua05HQ-cZ3EL5XwMXS5S23SKLtS-sagqi3djMOKfHbw-_IRrtj137xWRm9tCttU8gg/exec";
+const API_URL = ""; // เว้นว่างเพื่ออ่านจากชีต
 const ITEMS = [];
 const FOLDER_URL = "https://drive.google.com/drive/folders/1MVRRLYZYx7AWYRvEpxrs9F4JQhAJWtrc";
+
+const EXTRA_WORKS = [];
 
 const $ = id => document.getElementById(id);
 const icon = name => `<svg class="icon"><use href="#i-${name}"/></svg>`;
@@ -95,7 +97,7 @@ function makeCard(work) {
 
   const cap = el("figcaption");
   const meta = el("p", "meta");
-  meta.innerHTML = icon("photo") + `${work.photos.length} รูป`;
+  meta.innerHTML = icon("photo") + (work.photos.length ? `${work.photos.length} รูป` : "ดูรูปในไดรฟ์");
   const actions = el("div", "actions");
   const open = externalLink(work.folder || FOLDER_URL, "btn primary");
   open.innerHTML = icon("folder") + "เปิดโฟลเดอร์";
@@ -129,5 +131,9 @@ $("theme").addEventListener("click", () =>
 try { setTheme(localStorage.getItem("theme") || "dark"); } catch (e) {}
 
 loadWorks()
-  .then(data => { works = data; render(); })
-  .catch(() => { $("empty").textContent = "โหลดข้อมูลจากชีตไม่ได้ ตรวจสอบลิงก์ CSV"; $("empty").hidden = false; });
+  .then(data => { works = [...EXTRA_WORKS, ...data]; render(); })
+  .catch(() => {
+    works = EXTRA_WORKS;
+    render();
+    $("count").textContent = "โหลดข้อมูลจากชีตไม่ได้ ตรวจสอบลิงก์ CSV";
+  });
