@@ -332,8 +332,7 @@ figure:hover .thumb img { transform: scale(1.08); }
   z-index: 2;
   pointer-events: none;
 }
-.xmas-tree.left  { left: 10px; }
-.xmas-tree.right { right: 14px; width: clamp(48px, 6vw, 85px); }
+.xmas-tree.right { right: 10px; }
 .xmas-tree svg {
   display: block;
   width: 100%;
@@ -409,7 +408,6 @@ figure:hover .thumb img { transform: scale(1.08); }
 }
 @media (max-width: 700px) {
   #light-curtain .strand-1,
-  #light-curtain .strand-2,
-  .xmas-tree.right { display: none; }
+  #light-curtain .strand-2 { display: none; }
   #light-curtain span { opacity: .6; }
 }

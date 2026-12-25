@@ -161,7 +161,7 @@
 
     const perSide = 5;
 
-    for (const side of ["left", "right"]) {
+    for (const side of ["left"]) {
       for (let k = 0; k < perSide; k++) {
         const strand = document.createElement("span");
         strand.className = `strand-${k}`;
@@ -234,7 +234,6 @@
   document.addEventListener("click", e => burst(e.clientX, e.clientY));
   initBaubles();
   initTypingEffect();
-  createTree("left");
   createTree("right");
   initLightCurtain();
   initMusic();
