@@ -1,10 +1,3 @@
-/* =========================================================
-   themes/christmas.css — ธีมคริสต์มาส + ลูกเล่น
-   ทับ style.css โดยไม่แก้ไฟล์เดิม
-   ปิดธีม: ลบบรรทัด <link> ใน index.html
-   ========================================================= */
-
-/* ---------- 1. ตัวแปร ---------- */
 @property --ang {
   syntax: "<angle>";
   inherits: false;
@@ -55,7 +48,6 @@
   color-scheme: light;
 }
 
-/* ---------- 2. หิมะและดาวระยิบ (พื้นหลัง) ---------- */
 body::before,
 body::after {
   content: "";
@@ -93,7 +85,6 @@ body::after {
 
 header, nav, main { position: relative; z-index: 1; }
 
-/* ---------- 3. Header มีต้นสนและไฟ LED ---------- */
 header {
   background:
     linear-gradient(180deg, rgb(8 50 35 / .96), rgb(6 38 26 / .92)),
@@ -122,7 +113,6 @@ header::after {
   to   { opacity: 1; }
 }
 
-/* ---------- 4. พวงมาลัยใต้เมนู ---------- */
 nav::after {
   content: "";
   position: absolute;
@@ -142,7 +132,6 @@ nav::after {
   to   { opacity: 1;   transform: translateY(1px); }
 }
 
-/* ---------- 5. โลโก้โยกเบา ๆ ---------- */
 .logo {
   background: var(--field);
   color: var(--accent);
@@ -156,7 +145,6 @@ nav::after {
   50%      { transform: translateY(-3px) rotate(-4deg); }
 }
 
-/* ---------- 6. หัวข้อเรืองแสง ---------- */
 h1 {
   color: var(--ink);
   animation: titleGlow 3s ease-in-out infinite alternate;
@@ -166,7 +154,6 @@ h1 {
   to   { text-shadow: 0 0 18px var(--glow), 0 0 4px var(--accent); }
 }
 
-/* ---------- 7. ช่องค้นหา ---------- */
 .searchbox {
   border: 1px solid var(--accent);
   box-shadow: 0 0 14px var(--glow);
@@ -176,18 +163,17 @@ h1 {
   animation: searchPulse 1.6s ease-in-out infinite;
   transform: scale(1.01);
 }
-/* เต้นเร็วขึ้นขณะพิมพ์ (คลาส typing มาจาก JS) */
+
 html.typing .searchbox:focus-within { animation-duration: .6s; }
 @keyframes searchPulse {
   0%, 100% { box-shadow: 0 0 10px var(--glow); }
   50%      { box-shadow: 0 0 26px var(--glow), 0 0 6px var(--accent); }
 }
 
-/* ---------- 8. การ์ด ---------- */
 figure {
   position: relative;
   isolation: isolate;
-  overflow: visible; /* ให้ลูกบอลห้อยเกินขอบได้ */
+  overflow: visible;
   border: 1px solid var(--accent);
   box-shadow: 0 0 22px var(--glow);
   transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
@@ -197,12 +183,10 @@ figure:hover {
   box-shadow: 0 0 34px var(--glow), 0 16px 30px rgb(0 0 0 / .35);
 }
 
-/* เอียงสลับซ้ายขวาเหมือนแขวนไว้ และตั้งตรงตอนชี้ (ลำดับ 3 บรรทัดนี้สำคัญ) */
 .grid figure:nth-child(odd)  { rotate: -0.6deg; }
 .grid figure:nth-child(even) { rotate: 0.6deg; }
 .grid figure:hover           { rotate: 0deg; }
 
-/* กรอบไฟหมุนรอบการ์ด */
 figure::before {
   content: "";
   position: absolute;
@@ -221,7 +205,6 @@ figure::before {
 figure:hover::before { opacity: 1; }
 @keyframes ringSpin { to { --ang: 360deg; } }
 
-/* ลูกบอลคริสต์มาสห้อยมุมขวาบน (--bauble-hue มาจาก JS) */
 figure::after {
   content: "";
   position: absolute;
@@ -244,7 +227,6 @@ figure::after {
   50%      { transform: rotate(6deg); }
 }
 
-/* ---------- 9. รูปในการ์ด ---------- */
 .thumb {
   position: relative;
   overflow: hidden;
@@ -260,7 +242,6 @@ figure::after {
 }
 figure:hover .thumb img { transform: scale(1.08); }
 
-/* มุมมองรายการ: รูปเต็มความสูง มุมซ้ายโค้ง และการ์ดไม่เอียง */
 .grid.list .thumb {
   aspect-ratio: auto;
   align-self: stretch;
@@ -269,7 +250,6 @@ figure:hover .thumb img { transform: scale(1.08); }
 }
 .grid.list figure { rotate: 0deg; }
 
-/* ---------- 10. ปุ่มและแท็บ ---------- */
 .btn {
   background: transparent;
   border-color: var(--line);
@@ -286,7 +266,7 @@ figure:hover .thumb img { transform: scale(1.08); }
   font-weight: 500;
   box-shadow: 0 0 14px var(--glow);
 }
-/* แสงวิ่งผ่านปุ่ม */
+
 .btn.primary::after {
   content: "";
   position: absolute;
@@ -305,14 +285,12 @@ figure:hover .thumb img { transform: scale(1.08); }
   border-bottom-color: var(--accent);
 }
 
-/* ---------- 11. จำนวนรายการมีดาว ---------- */
 #count::before {
   content: "✦ ";
   color: var(--accent);
   animation: twinkle 2s ease-in-out infinite alternate;
 }
 
-/* ---------- 12. ปรับเฉพาะโหมดสว่าง ---------- */
 :root[data-theme="light"] header {
   background:
     linear-gradient(180deg, #ffffff, #f4faf6),
@@ -340,10 +318,98 @@ figure:hover .thumb img { transform: scale(1.08); }
   box-shadow: 0 2px 10px rgb(184 134 11 / .15);
 }
 
-/* ---------- 13. ลดการเคลื่อนไหวตามการตั้งค่าผู้ใช้ ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.xmas-tree {
+  position: fixed;
+  bottom: 8px;
+  width: clamp(56px, 8vw, 115px);
+  z-index: 2;
+  pointer-events: none;
+}
+.xmas-tree.left  { left: 10px; }
+.xmas-tree.right { right: 14px; width: clamp(48px, 6vw, 85px); }
+.xmas-tree svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+.xmas-tree circle { animation: twinkle 1.2s ease-in-out infinite alternate; }
+
+#light-curtain {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  pointer-events: none;
+}
+#light-curtain span {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding-top: 2px;
+}
+
+#light-curtain span::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 5px;
+  width: 1px;
+  background: var(--line);
+}
+
+#light-curtain i {
+  position: relative;
+  width: 7px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px 2px currentColor;
+  opacity: .25;
+  animation: lightFlow 1.8s linear infinite;
+}
+@keyframes lightFlow {
+  0%, 50%, 100% { opacity: .25; }
+  15%           { opacity: 1; }
+}
+
+#light-curtain span {
+  gap: 18px;
+  transform-origin: top center;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+#light-curtain i {
+  width: 6px;
+  height: 9px;
+}
+#light-curtain b {
+  position: relative;
+  margin-top: -12px;
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 8px var(--accent);
+}
+@keyframes sway {
+  from { transform: rotate(-1.2deg); }
+  to   { transform: rotate(1.2deg); }
+}
+
+@media (max-width: 1200px) {
+  #light-curtain .strand-3,
+  #light-curtain .strand-4 { display: none; }
+}
+@media (max-width: 700px) {
+  #light-curtain .strand-1,
+  #light-curtain .strand-2,
+  .xmas-tree.right { display: none; }
+  #light-curtain span { opacity: .6; }
 }
