@@ -195,10 +195,12 @@
 
     const audio = new AudioContext();
     let started = false;
+    let endTime = 0; // เวลาที่เพลงรอบปัจจุบันจะจบ
 
     const playMelody = () => {
-      if (audio.state !== "running") {
-        setTimeout(playMelody, 1000);
+      const left = endTime - audio.currentTime;
+      if (audio.state !== "running" || left > 0.1) {
+        setTimeout(playMelody, left > 0.1 ? left * 1000 : 1000);
         return;
       }
       let time = audio.currentTime + 0.05;
@@ -215,6 +217,7 @@
         osc.stop(time + length);
         time += length;
       }
+      endTime = time;
       setTimeout(playMelody, (time - audio.currentTime) * 1000);
     };
 
@@ -224,8 +227,19 @@
       playMelody();
     };
 
-    const unlock = () => audio.resume().then(start);
+    const unlock = () => {
+      if (!document.hidden) audio.resume().then(start);
+    };
     ["pointerdown", "keydown", "touchend"].forEach(type => addEventListener(type, unlock));
+
+    // ปิดเสียงเมื่อออกจากเว็บ และเล่นต่อเมื่อกลับมา
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) audio.suspend();
+      else unlock();
+    });
+    addEventListener("blur", () => audio.suspend());
+    addEventListener("focus", unlock);
+
     start();
     unlock();
   };
